@@ -685,7 +685,10 @@ class SekaiDeckRecommend {
                     int turn = pyoptions.world_bloom_event_turn.value();
                     if (turn < 1 || turn > 3)
                         throw std::invalid_argument("Invalid world bloom event turn: " + std::to_string(turn));
-                    auto unit = options.dataProvider.masterData->getWorldBloomEventTurnInfo(options.eventId).getCharaUnit(options.worldBloomCharacterId);
+                    int worldBloomCharacterId = pyoptions.world_bloom_character_id.value();
+                    if (worldBloomCharacterId < 1 || worldBloomCharacterId > 26)
+                        throw std::invalid_argument("Invalid world bloom character ID: " + std::to_string(options.worldBloomCharacterId));
+                    auto unit = options.dataProvider.masterData->getWorldBloomEventTurnInfo(options.eventId).getCharaUnit(worldBloomCharacterId);
                     options.eventId = options.dataProvider.masterData->getWorldBloomFakeEventId(turn, unit);
 
                 } else if (pyoptions.event_attr.has_value() || pyoptions.event_unit.has_value()) {
@@ -709,6 +712,16 @@ class SekaiDeckRecommend {
             }
         }
 
+        // worldBloomCharacterId
+        if (pyoptions.world_bloom_character_id.has_value()) {
+            options.worldBloomCharacterId = pyoptions.world_bloom_character_id.value();
+            if (options.worldBloomCharacterId < 1 || options.worldBloomCharacterId > 26)
+                throw std::invalid_argument("Invalid world bloom character ID: " + std::to_string(options.worldBloomCharacterId));
+            findOrThrow(options.dataProvider.masterData->worldBlooms, [&](const WorldBloom& it) {
+                return it.eventId == options.eventId && it.gameCharacterId == options.worldBloomCharacterId;
+            }, "World bloom chapter not found for eventId: " + std::to_string(options.eventId) + ", characterId: " + std::to_string(options.worldBloomCharacterId));
+        }
+
         // challengeLiveCharacterId
         if (pyoptions.challenge_live_character_id.has_value()) {
             options.challengeLiveCharacterId = pyoptions.challenge_live_character_id.value();
@@ -718,16 +731,6 @@ class SekaiDeckRecommend {
         else {
             if (is_challenge_live)
                 throw std::invalid_argument("challenge_live_character_id is required for challenge live.");
-        }
-
-        // worldBloomCharacterId
-        if (pyoptions.world_bloom_character_id.has_value()) {
-            options.worldBloomCharacterId = pyoptions.world_bloom_character_id.value();
-            if (options.worldBloomCharacterId < 1 || options.worldBloomCharacterId > 26)
-                throw std::invalid_argument("Invalid world bloom character ID: " + std::to_string(options.worldBloomCharacterId));
-            findOrThrow(options.dataProvider.masterData->worldBlooms, [&](const WorldBloom& it) {
-                return it.eventId == options.eventId && it.gameCharacterId == options.worldBloomCharacterId;
-            }, "World bloom chapter not found for eventId: " + std::to_string(options.eventId) + ", characterId: " + std::to_string(options.worldBloomCharacterId));
         }
 
         // config
