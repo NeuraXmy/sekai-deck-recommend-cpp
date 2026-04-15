@@ -682,14 +682,10 @@ class SekaiDeckRecommend {
                 
                 if (pyoptions.world_bloom_event_turn.has_value()) {
                     // liveType非挑战，没有传入eventId时，首先尝试模拟WL组卡
-                    if (!pyoptions.event_unit.has_value())
-                        throw std::invalid_argument("event_unit is required for world bloom fake event.");
-                    if (!VALID_UNIT_TYPES.count(pyoptions.event_unit.value()))
-                        throw std::invalid_argument("Invalid event unit: " + pyoptions.event_unit.value());
                     int turn = pyoptions.world_bloom_event_turn.value();
-                    if (turn < 1 || turn > 2)
+                    if (turn < 1 || turn > 3)
                         throw std::invalid_argument("Invalid world bloom event turn: " + std::to_string(turn));
-                    auto unit = mapEnum(EnumMap::unit, pyoptions.event_unit.value());
+                    auto unit = options.dataProvider.masterData->getWorldBloomEventTurnInfo(options.eventId).getCharaUnit(options.worldBloomCharacterId);
                     options.eventId = options.dataProvider.masterData->getWorldBloomFakeEventId(turn, unit);
 
                 } else if (pyoptions.event_attr.has_value() || pyoptions.event_unit.has_value()) {
