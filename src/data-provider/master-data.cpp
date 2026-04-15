@@ -407,10 +407,8 @@ int MasterData::getWorldBloomEventTurn(int eventId) const
 
 WorldBloomTurnInfo& MasterData::getWorldBloomEventTurnInfo(int eventId) const
 {
-    for (auto& [turn, info] : worldBloomTurnInfos)
-        if (eventId <= info.endEventId)
-            return info;
-    throw std::invalid_argument("Cannot determine world bloom event turn for event id: " + std::to_string(eventId));
+    int turn = getWorldBloomEventTurn(eventId);
+    return worldBloomTurnInfos.at(turn);
 }
 
 const std::vector<WorldBloomSupportDeckBonus>& MasterData::getWorldBloomSupportDeckBonuses(int eventId) const
