@@ -173,6 +173,12 @@ std::vector<DeckDetail> DeckCalculator::getDeckDetailByCards(
     }
     power.total += honorBonus;
 
+    // 检查当前卡组的综合力是否超过WL活动限制
+    if (eventType == Enums::EventType::world_bloom) {
+        auto& worldBloomTurnInfo = this->dataProvider.masterData->getWorldBloomEventTurnInfo(eventId.value_or(0));
+        power.total = std::min(power.total, worldBloomTurnInfo.powerLimit);
+    }
+    
     // 计算当前卡组每个卡牌的花前/花后固定技能效果（进Live之前）
     std::array<std::array<DeckCardSkillDetail, 2>, 5> prepareSkills{};
     int doubleSkillMask = 0;
@@ -352,7 +358,5 @@ std::vector<DeckDetail> DeckCalculator::getDeckDetailByCards(
 
 int DeckCalculator::getWorldBloomSupportDeckCount(int eventId) const
 {
-    int turn = this->dataProvider.masterData->getWorldBloomEventTurn(eventId);
-    // wl1 12 wl2 20
-    return turn == 1 ? 12 : 20;
+    return this->dataProvider.masterData->getWorldBloomEventTurnInfo(eventId).supportDeckCount;
 }

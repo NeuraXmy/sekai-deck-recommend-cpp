@@ -126,7 +126,7 @@ bool CardCalculator::isCertainlyLessThan(
     bool checkEventBonus
 )
 {
-    bool ret = false;
+    bool ret = true;
     if (checkPower)
         ret = (ret && cardDetail0.power.isCertainlyLessThan(cardDetail1.power));
     if (checkSkill)

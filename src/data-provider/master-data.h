@@ -7,6 +7,18 @@
 constexpr int finalChapterEventId = 180;
 
 
+
+struct WorldBloomTurnInfo {
+    int turn;
+    int endEventId;
+    int supportDeckCount;
+    int powerLimit;
+    std::map<int, std::set<int>> characterGroups;
+
+    int getCharaUnit(int charaId) const;
+};
+
+
 class MasterData {
 
 private:
@@ -49,6 +61,7 @@ public:
 
     std::vector<WorldBloomSupportDeckBonus> worldBloomSupportDeckBonusesWL1;
     std::vector<WorldBloomSupportDeckBonus> worldBloomSupportDeckBonusesWL2;
+    std::vector<WorldBloomSupportDeckBonus> worldBloomSupportDeckBonusesWL3;
 
     void loadFromJsons(std::map<std::string, json>& jsons);
 
@@ -63,7 +76,10 @@ public:
     int getWorldBloomFakeEventId(int worldBloomTurn, int unit) const;
 
     int getWorldBloomEventTurn(int eventId) const;
+    
+    WorldBloomTurnInfo& getWorldBloomEventTurnInfo(int eventId) const;
 
+    const std::vector<WorldBloomSupportDeckBonus>& getWorldBloomSupportDeckBonuses(int eventId) const;
 };
 
 #endif // MASTER_DATA_PROVIDER_H

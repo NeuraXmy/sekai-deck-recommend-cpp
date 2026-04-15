@@ -8,21 +8,13 @@ std::optional<double> CardBloomEventCalculator::getCardSupportDeckBonus(const Us
         return it.id == userCard.cardId; 
     }, [&]() { return "Support Deck Card not found for cardId=" + std::to_string(userCard.cardId); });
 
-    // 需要先判断一张卡牌是否是指定组合，如果不是的话不使用支援加成
-    auto& gameCharacterUnits = dataProvider.masterData->gameCharacterUnits;
-    auto specialUnit = findOrThrow(gameCharacterUnits, [&](const GameCharacterUnit& it) { 
-            return it.gameCharacterId == specialCharacterId; 
-        }, [&]() { return "Game character unit not found for gameCharacterId=" + std::to_string(specialCharacterId); }
-    ).unit;
-    auto cardUnits = this->cardService.getCardUnits(card);
-    if (std::find(cardUnits.begin(), cardUnits.end(), specialUnit) == cardUnits.end())
-        return std::nullopt;
+    // 需要先判断卡牌的角色是否在当期wl的组合内，如果不是的话不使用支援加成
+    auto info = dataProvider.masterData->getWorldBloomEventTurnInfo(eventId);
+    int specialUnit = info.getCharaUnit(specialCharacterId);
+    int cardUnit = info.getCharaUnit(card.characterId);
+    if (cardUnit != specialUnit) return std::nullopt;
     
-    auto& worldBloomSupportDeckBonuses = (
-        dataProvider.masterData->getWorldBloomEventTurn(eventId) == 1
-        ? dataProvider.masterData->worldBloomSupportDeckBonusesWL1
-        : dataProvider.masterData->worldBloomSupportDeckBonusesWL2
-    );
+    auto worldBloomSupportDeckBonuses = dataProvider.masterData->getWorldBloomSupportDeckBonuses(eventId);
     auto bonus = findOrThrow(worldBloomSupportDeckBonuses, [&](const WorldBloomSupportDeckBonus& it) { 
             return it.cardRarityType == card.cardRarityType; 
         }, [&]() { return "World Bloom Support Deck Bonus not found for cardRarityType=" + std::to_string(card.cardRarityType); }

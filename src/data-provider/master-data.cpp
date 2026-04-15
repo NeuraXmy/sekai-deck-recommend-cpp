@@ -1,10 +1,11 @@
 #include "data-provider/master-data.h"
+#include "common/common-enums.h"
 #include "data-provider/static-data.h"
 
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <vector>
-#include "master-data.h"
 
 
 const std::vector<std::string> requiredMasterDataKeys = {
@@ -42,6 +43,65 @@ const std::vector<std::string> notRequiredMasterDataKeys = {
     "mysekaiGates",
     "mysekaiGateLevels"
 };
+
+
+std::map<int, std::set<int>> worldBloomStandardCharacterGroups = {
+    {Enums::Unit::light_sound, {1, 2, 3, 4}},
+    {Enums::Unit::idol, {5, 6, 7, 8}},
+    {Enums::Unit::street, {9, 10, 11, 12}},
+    {Enums::Unit::theme_park, {13, 14, 15, 16}},
+    {Enums::Unit::school_refusal, {17, 18, 19, 20}},
+    {Enums::Unit::piapro, {21, 22, 23, 24, 25, 26}},
+};
+std::map<int, std::set<int>> worldBloomTurn3CharacterGroups = {
+    {Enums::Unit::light_sound, {21, 1, 6, 14, 17}},
+    {Enums::Unit::idol, {22, 23, 4, 5, 10, 13}},
+    {Enums::Unit::street, {24, 3, 8, 9, 18}},
+    {Enums::Unit::theme_park, {26, 2, 12, 16, 20}},
+    {Enums::Unit::school_refusal, {25, 7, 11, 15, 19}},
+};
+
+
+std::map<int, WorldBloomTurnInfo> worldBloomTurnInfos = {
+    {
+        1, WorldBloomTurnInfo{
+            .turn = 1,
+            .endEventId = 140,
+            .supportDeckCount = 12,
+            .powerLimit = 100000000,
+            .characterGroups = worldBloomStandardCharacterGroups,
+        }
+    },
+    {
+        2, WorldBloomTurnInfo{
+            .turn = 2,
+            .endEventId = 180,
+            .supportDeckCount = 20,
+            .powerLimit = 100000000,
+            .characterGroups = worldBloomStandardCharacterGroups,
+        }
+    },
+    {
+        3, WorldBloomTurnInfo{
+            .turn = 3,
+            .endEventId = 230,
+            .supportDeckCount = 25,
+            .powerLimit = 336000,
+            .characterGroups = worldBloomTurn3CharacterGroups,
+        }
+    },
+};
+
+
+int WorldBloomTurnInfo::getCharaUnit(int charaId) const
+{
+    for (auto& [unit, characters] : characterGroups) {
+        if (characters.count(charaId)) {
+            return unit;
+        }
+    }
+    throw std::invalid_argument("Cannot determine character unit for character id: " + std::to_string(charaId) + " in turn: " + std::to_string(turn));
+}
 
 
 void loadMasterDataJsonFromFile(std::map<std::string, json>& jsons, const std::string& baseDir, const std::string& key) {
@@ -180,8 +240,10 @@ void MasterData::loadFromJsons(std::map<std::string, json>& jsons) {
     std::map<std::string, json> tmp{};
     loadMasterDataJsonFromFile(tmp, getStaticDataDir(), "worldBloomSupportDeckBonusesWL1");
     loadMasterDataJsonFromFile(tmp, getStaticDataDir(), "worldBloomSupportDeckBonusesWL2");
+    loadMasterDataJsonFromFile(tmp, getStaticDataDir(), "worldBloomSupportDeckBonusesWL3");
     this->worldBloomSupportDeckBonusesWL1 = loadMasterData<WorldBloomSupportDeckBonus>(tmp, "worldBloomSupportDeckBonusesWL1");
     this->worldBloomSupportDeckBonusesWL2 = loadMasterData<WorldBloomSupportDeckBonus>(tmp, "worldBloomSupportDeckBonusesWL2");
+    this->worldBloomSupportDeckBonusesWL3 = loadMasterData<WorldBloomSupportDeckBonus>(tmp, "worldBloomSupportDeckBonusesWL3");
 
     addFakeEvent(Enums::EventType::world_bloom);
     addFakeEvent(Enums::EventType::marathon);
@@ -214,52 +276,51 @@ void MasterData::loadFromStrings(std::map<std::string, std::string>& data) {
 void MasterData::addFakeEvent(int eventType) {
     if (eventType == Enums::EventType::world_bloom) {
         // 模拟WL组卡
-        for (int turn = 1; turn <= 2; turn++) {
-            for (auto unit : Enums::Unit::specificUnits) {
+        for (auto& [turn, info] : worldBloomTurnInfos) {
+            for (auto& [unit, group] : info.characterGroups) {
                 // 活动本身
                 Event e;
                 e.id = getWorldBloomFakeEventId(turn, unit);
                 e.eventType = eventType;
                 events.push_back(e);
-                std::set<int> charas{};
+
                 // 相同团的角色加成
                 for (auto& charaUnit : gameCharacterUnits) {
-                    if ((charaUnit.unit == unit && charaUnit.id <= 20) || (unit == Enums::Unit::piapro && charaUnit.id > 20)) {
+                    if (group.count(charaUnit.gameCharacterId)) {
                         EventDeckBonus b;
                         b.eventId = e.id;
                         b.gameCharacterUnitId = charaUnit.id;
                         b.cardAttr = Enums::Attr::null;
                         b.bonusRate = 25.0;
                         eventDeckBonuses.push_back(b);
-                        if (charaUnit.id <= 26)
-                            charas.insert(charaUnit.id);
                     }
                 }
+
                 // WL章节
                 int chapterNo = 0;
-                for (auto chara : charas) {
+                for (auto chara : group) {
                     WorldBloom wb;
                     wb.eventId = e.id;
                     wb.gameCharacterId = chara;
                     wb.chapterNo = ++chapterNo;
                     worldBlooms.push_back(wb);
                 }
-                // 如果是WL2，并且已经有WL1的卡，则添加WL1卡的支援加成（从现有的复制）
-                if (turn == 2) {
-                    std::vector<WorldBloomSupportDeckUnitEventLimitedBonus> newBonuses{};
-                    for (const auto& bonus : worldBloomSupportDeckUnitEventLimitedBonuses) {
-                        if (bonus.eventId < 180 && charas.count(bonus.gameCharacterId)) {
-                            auto newBonus = bonus;
-                            newBonus.eventId = e.id;
-                            newBonuses.push_back(newBonus);
-                        }
+
+                // 后面的WL添加之前WL卡的支援加成
+                std::vector<WorldBloomSupportDeckUnitEventLimitedBonus> newBonuses{};
+                for (const auto& bonus : worldBloomSupportDeckUnitEventLimitedBonuses) {
+                    int oldTurn = getWorldBloomEventTurn(bonus.eventId);
+                    if (oldTurn <= turn && group.count(bonus.gameCharacterId)) {
+                        auto newBonus = bonus;
+                        newBonus.eventId = e.id;
+                        newBonuses.push_back(newBonus);
                     }
-                    worldBloomSupportDeckUnitEventLimitedBonuses.insert(
-                        worldBloomSupportDeckUnitEventLimitedBonuses.end(),
-                        newBonuses.begin(),
-                        newBonuses.end()
-                    );
                 }
+                worldBloomSupportDeckUnitEventLimitedBonuses.insert(
+                    worldBloomSupportDeckUnitEventLimitedBonuses.end(),
+                    newBonuses.begin(),
+                    newBonuses.end()
+                );
             }
         }
     }
@@ -326,7 +387,7 @@ int MasterData::getUnitAttrFakeEventId(int eventType, int unit, int attr) const
 
 int MasterData::getWorldBloomFakeEventId(int worldBloomTurn, int unit) const
 {
-    if (worldBloomTurn < 1 || worldBloomTurn > 2) {
+    if (worldBloomTurn < 1 || worldBloomTurn > 3) {
         throw std::invalid_argument("Invalid world bloom turn: " + std::to_string(worldBloomTurn));
     }
     return 3000000 + (worldBloomTurn - 1) * 100000 + unit;
@@ -336,8 +397,32 @@ int MasterData::getWorldBloomEventTurn(int eventId) const
 {
     if (eventId > 1000) 
         return (eventId / 100000) % 10 + 1;
-    else 
-        return eventId <= 140 ? 1 : 2;  // 140之前为第一轮
+    else {
+        for (auto& [turn, info] : worldBloomTurnInfos)
+            if (eventId <= info.endEventId)
+                return turn;
+        throw std::invalid_argument("Cannot determine world bloom event turn for event id: " + std::to_string(eventId));
+    }
 }
 
+WorldBloomTurnInfo& MasterData::getWorldBloomEventTurnInfo(int eventId) const
+{
+    for (auto& [turn, info] : worldBloomTurnInfos)
+        if (eventId <= info.endEventId)
+            return info;
+    throw std::invalid_argument("Cannot determine world bloom event turn for event id: " + std::to_string(eventId));
+}
 
+const std::vector<WorldBloomSupportDeckBonus>& MasterData::getWorldBloomSupportDeckBonuses(int eventId) const
+{
+    switch (this->getWorldBloomEventTurn(eventId)) {
+        case 1:
+            return worldBloomSupportDeckBonusesWL1;
+        case 2:
+            return worldBloomSupportDeckBonusesWL2;
+        case 3:
+            return worldBloomSupportDeckBonusesWL3;
+        default:
+            throw std::invalid_argument("Invalid world bloom event turn: " + std::to_string(this->getWorldBloomEventTurn(eventId)));
+    }
+}
