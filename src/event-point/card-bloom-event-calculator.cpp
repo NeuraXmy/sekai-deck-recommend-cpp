@@ -9,7 +9,7 @@ std::optional<double> CardBloomEventCalculator::getCardSupportDeckBonus(const Us
     }, [&]() { return "Support Deck Card not found for cardId=" + std::to_string(userCard.cardId); });
 
     // 需要先判断卡牌的角色是否在当期wl的组合内，如果不是的话不使用支援加成
-    auto info = dataProvider.masterData->getWorldBloomEventTurnInfo(eventId);
+    auto info = dataProvider.masterData->getWorldBloomEventTurnInfoByEventId(eventId);
     int specialUnit = info.getCharaUnit(specialCharacterId);
     int cardUnit = info.getCharaUnit(card.characterId);
     if (cardUnit != specialUnit) return std::nullopt;

@@ -175,7 +175,7 @@ std::vector<DeckDetail> DeckCalculator::getDeckDetailByCards(
 
     // 检查当前卡组的综合力是否超过WL活动限制
     if (eventType == Enums::EventType::world_bloom) {
-        auto& worldBloomTurnInfo = this->dataProvider.masterData->getWorldBloomEventTurnInfo(eventId.value_or(0));
+        auto& worldBloomTurnInfo = this->dataProvider.masterData->getWorldBloomEventTurnInfoByEventId(eventId.value_or(0));
         power.total = std::min(power.total, worldBloomTurnInfo.powerLimit);
     }
     
@@ -358,5 +358,5 @@ std::vector<DeckDetail> DeckCalculator::getDeckDetailByCards(
 
 int DeckCalculator::getWorldBloomSupportDeckCount(int eventId) const
 {
-    return this->dataProvider.masterData->getWorldBloomEventTurnInfo(eventId).supportDeckCount;
+    return this->dataProvider.masterData->getWorldBloomEventTurnInfoByEventId(eventId).supportDeckCount;
 }

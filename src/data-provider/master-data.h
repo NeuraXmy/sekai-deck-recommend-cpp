@@ -76,8 +76,10 @@ public:
     int getWorldBloomFakeEventId(int worldBloomTurn, int unit) const;
 
     int getWorldBloomEventTurn(int eventId) const;
+
+    WorldBloomTurnInfo& getWorldBloomEventTurnInfoByTurn(int turn) const;
     
-    WorldBloomTurnInfo& getWorldBloomEventTurnInfo(int eventId) const;
+    WorldBloomTurnInfo& getWorldBloomEventTurnInfoByEventId(int eventId) const;
 
     const std::vector<WorldBloomSupportDeckBonus>& getWorldBloomSupportDeckBonuses(int eventId) const;
 };

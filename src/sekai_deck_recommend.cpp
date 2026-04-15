@@ -688,7 +688,7 @@ class SekaiDeckRecommend {
                     int worldBloomCharacterId = pyoptions.world_bloom_character_id.value();
                     if (worldBloomCharacterId < 1 || worldBloomCharacterId > 26)
                         throw std::invalid_argument("Invalid world bloom character ID: " + std::to_string(options.worldBloomCharacterId));
-                    auto unit = options.dataProvider.masterData->getWorldBloomEventTurnInfo(options.eventId).getCharaUnit(worldBloomCharacterId);
+                    auto unit = options.dataProvider.masterData->getWorldBloomEventTurnInfoByTurn(turn).getCharaUnit(worldBloomCharacterId);
                     options.eventId = options.dataProvider.masterData->getWorldBloomFakeEventId(turn, unit);
 
                 } else if (pyoptions.event_attr.has_value() || pyoptions.event_unit.has_value()) {

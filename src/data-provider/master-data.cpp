@@ -405,7 +405,12 @@ int MasterData::getWorldBloomEventTurn(int eventId) const
     }
 }
 
-WorldBloomTurnInfo& MasterData::getWorldBloomEventTurnInfo(int eventId) const
+WorldBloomTurnInfo& MasterData::getWorldBloomEventTurnInfoByTurn(int turn) const
+{
+    return worldBloomTurnInfos.at(turn);
+}
+
+WorldBloomTurnInfo& MasterData::getWorldBloomEventTurnInfoByEventId(int eventId) const
 {
     int turn = getWorldBloomEventTurn(eventId);
     return worldBloomTurnInfos.at(turn);
