@@ -310,7 +310,7 @@ void MasterData::addFakeEvent(int eventType) {
                 std::vector<WorldBloomSupportDeckUnitEventLimitedBonus> newBonuses{};
                 for (const auto& bonus : worldBloomSupportDeckUnitEventLimitedBonuses) {
                     int oldTurn = getWorldBloomEventTurn(bonus.eventId);
-                    if (oldTurn <= turn && group.count(bonus.gameCharacterId)) {
+                    if (oldTurn < turn && group.count(bonus.gameCharacterId)) {
                         auto newBonus = bonus;
                         newBonus.eventId = e.id;
                         newBonuses.push_back(newBonus);
