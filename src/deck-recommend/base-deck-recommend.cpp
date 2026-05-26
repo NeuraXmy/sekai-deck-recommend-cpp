@@ -33,7 +33,7 @@ BestPermutationResult BaseDeckRecommend::getBestPermutation(
     int liveType,
     const DeckRecommendConfig& config
 ) const {
-    auto t = Timer("getBestPermutation");
+    // auto t = Timer("getBestPermutation");
     bool bestSkillAsLeader = config.bestSkillAsLeader;
     // 存在固定队长角色则不允许把技能最强的换到队长
     if (config.fixedCharacters.size()) bestSkillAsLeader = false;
@@ -63,7 +63,7 @@ BestPermutationResult BaseDeckRecommend::getBestPermutation(
             ret.bestDeck = RecommendDeck(deckDetail, config.target, score);
         }
     }
-    t.print(true);
+    // t.print(true);
     return ret;
 }
 
