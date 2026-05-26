@@ -19,8 +19,8 @@ struct DeckBonusInfo {
 };
 
 struct SupportDeckBonus {
-    double bonus;
-    std::vector<CardDetail> cards;
+    double bonus = 0.;
+    std::vector<CardDetail> cards = {};
 };
 
 class DeckCalculator {

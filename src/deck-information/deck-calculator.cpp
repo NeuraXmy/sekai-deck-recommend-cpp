@@ -70,22 +70,30 @@ SupportDeckBonus DeckCalculator::getSupportDeckBonus(
     int supportDeckCount
 )
 {
-    double bonus = 0;
+    SupportDeckBonus ret{};
     int count = 0;
+    if (!supportDeckCount) return ret;
+
+    // 循环展开提高性能
+    const int cardId1 = deckCards[0]->cardId;
+    const int cardId2 = deckCards[1]->cardId;
+    const int cardId3 = deckCards[2]->cardId;
+    const int cardId4 = deckCards[3]->cardId;
+    const int cardId5 = deckCards[4]->cardId;
     
-    std::vector<CardDetail> cards{};
     for (const auto &card : supportCards) {
         // 支援卡组的卡不能和主队伍重复，需要排除掉
-        if (std::find_if(deckCards.begin(), deckCards.end(), [&](const auto &it) { 
-            return it->cardId == card.cardId;
-        }) != deckCards.end()) 
+        if (card.cardId == cardId1 
+         || card.cardId == cardId2 
+         || card.cardId == cardId3 
+         || card.cardId == cardId4 
+         || card.cardId == cardId5)
             continue;
-        bonus += card.bonus;
-        count++;
-        if (count >= supportDeckCount) return { bonus, cards };
+        ret.bonus += card.bonus;
+        if (++count >= supportDeckCount) 
+            break;
     }
-    // 就算组不出完整的支援卡组也得返回
-    return { bonus, cards };
+    return ret;
 }
 
 int DeckCalculator::getHonorBonusPower()
