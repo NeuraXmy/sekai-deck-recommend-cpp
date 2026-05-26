@@ -11,6 +11,11 @@ constexpr int UNIT_MAX = 12;
 constexpr int UNIT_MEMBER_MAX = 6;
 constexpr int ATTR_MEMBER_MAX = 2;
 
+namespace CardDetailMapTag {
+    constexpr unsigned long long hasSpecialTrainingSkill = 1 << 0;
+    constexpr unsigned long long hasUnitEffectSkill = 1 << 1;
+}
+
 /**
  * 用于记录在不同的同组合、同属性加成的情况下的综合力或加分技能
  */
@@ -28,6 +33,7 @@ public:
     std::array<std::optional<T>, UNIT_MAX * UNIT_MEMBER_MAX * ATTR_MEMBER_MAX> values = {};
     int min = std::numeric_limits<int>::max();
     int max = std::numeric_limits<int>::min();
+    unsigned long long tag = 0;
     
     /**
      * 设定给定情况下的值
@@ -105,6 +111,18 @@ public:
      */
     inline bool isCertainlyLessThan(const CardDetailMap<T>& another) const {
         return this->max < another.min;
+    }
+
+    inline void setTag(unsigned long long tag) {
+        this->tag |= tag;
+    }
+
+    inline void removeTag(unsigned long long tag) {
+        this->tag &= ~tag;
+    }
+
+    inline bool hasTag(unsigned long long tag) const {
+        return (this->tag & tag) != 0;
     }
 };
 

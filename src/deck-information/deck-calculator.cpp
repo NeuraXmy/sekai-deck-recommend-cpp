@@ -189,28 +189,35 @@ std::vector<DeckDetail> DeckCalculator::getDeckDetailByCards(
         auto& cardDetail = *cardDetails[i];
         // 获取普通技能效果（所有普通技能&bf花后）
         DeckCardSkillDetail s2 = {};
-        // 组分技能效果（对vs有多个组合取最大）或 固定技能效果
-        for (const auto &unit : cardDetail.units) {
-            auto current = cardDetail.skill.get(unit, unit_map[unit], 1);
-            if (current.scoreUp > s2.scoreUp) s2 = current;
+        if (cardDetail.skill.hasTag(CardDetailMapTag::hasUnitEffectSkill)) {
+            // 组分技能效果（对vs有多个组合取最大）或 固定技能效果
+            for (const auto &unit : cardDetail.units) {
+                auto current = cardDetail.skill.get(unit, unit_map[unit], 1);
+                if (current.scoreUp > s2.scoreUp) s2 = current;
+            }
+        } else {
+            // 无关组合的技能效果
+            s2 = cardDetail.skill.get(Enums::Unit::any, 1, 1);
         }
 
         // 获取双技能的花前技能效果，以及判断是否需要枚举技能状态
         DeckCardSkillDetail s1 = {};
         bool needEnumerate = false;
 
-        // 吸分技能效果(max)
-        auto current = cardDetail.skill.get(Enums::Unit::ref, 1, 1);
-        current.scoreUp += current.scoreUpReferenceMax;   
-        if (current.skillId != s2.skillId && current.scoreUp > s1.scoreUp) {
-            s1 = current;
-            needEnumerate = true;   // 吸分技能需要枚举
-        }
-        // 异组技能效果
-        current = cardDetail.skill.get(Enums::Unit::diff, unit_num - 1, 1);
-        if (current.skillId != s2.skillId && current.scoreUp > s1.scoreUp) {
-            s1 = current;
-            needEnumerate = false;  // 异组技能不需要枚举
+        if (cardDetail.skill.hasTag(CardDetailMapTag::hasSpecialTrainingSkill)) {
+            // 吸分技能效果(max)
+            auto current = cardDetail.skill.get(Enums::Unit::ref, 1, 1);
+            current.scoreUp += current.scoreUpReferenceMax;   
+            if (current.skillId != s2.skillId && current.scoreUp > s1.scoreUp) {
+                s1 = current;
+                needEnumerate = true;   // 吸分技能需要枚举
+            }
+            // 异组技能效果
+            current = cardDetail.skill.get(Enums::Unit::diff, unit_num - 1, 1);
+            if (current.skillId != s2.skillId && current.scoreUp > s1.scoreUp) {
+                s1 = current;
+                needEnumerate = false;  // 异组技能不需要枚举
+            }
         }
 
         // 记录有双技能的位置
@@ -219,7 +226,8 @@ std::vector<DeckDetail> DeckCalculator::getDeckDetailByCards(
         if (keepAfterTrainingState) {
             // 如果指定不改变状态，则无论如何都不枚举，并且根据用户选择的状态设置
             if(cardDetail.defaultImage != Enums::DefaultImage::special_training && s2.isAfterTraining)
-                s2 = s1; // 用户设置花前技能
+                if(s1.skillId) 
+                    s2 = s1; // 用户设置花前技能
         } else {
             if (needEnumerate) {
                 // 需要枚举则记录需要枚举的位置

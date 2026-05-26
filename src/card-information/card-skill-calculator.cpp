@@ -1,4 +1,5 @@
 #include "card-information/card-skill-calculator.h"
+#include "card-information/card-detail-map.h"
 
 
 CardDetailMap<DeckCardSkillDetail> CardSkillCalculator::getCardSkill(
@@ -35,6 +36,7 @@ CardDetailMap<DeckCardSkillDetail> CardSkillCalculator::getCardSkill(
                 dd.scoreUp = std::min(dd.scoreUp, limit);
                 skillMap.set(detail.sameUnitScoreUpUnit, i, 1, dd.scoreUp, dd);
             }
+            skillMap.setTag(CardDetailMapTag::hasUnitEffectSkill);
         }
 
         // 吸收加分
@@ -46,6 +48,7 @@ CardDetailMap<DeckCardSkillDetail> CardSkillCalculator::getCardSkill(
             dd.scoreUpReferenceMax = std::min(dd.scoreUpReferenceMax, limit - dd.scoreUp);
             // 这边cmpValue只设置最大值就行，因为最小值被前面的固定加成设置
             skillMap.set(Enums::Unit::ref, 1, 1, dd.scoreUp + detail.scoreUpReferenceMax, dd);
+            skillMap.setTag(CardDetailMapTag::hasSpecialTrainingSkill);
         }
 
         // 异团数量加分
@@ -59,6 +62,7 @@ CardDetailMap<DeckCardSkillDetail> CardSkillCalculator::getCardSkill(
                 }
                 skillMap.set(Enums::Unit::diff, i, 1, dd.scoreUp, dd);
             }
+            skillMap.setTag(CardDetailMapTag::hasSpecialTrainingSkill);
         }
     }
     return skillMap;
