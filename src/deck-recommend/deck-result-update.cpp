@@ -39,9 +39,9 @@ void RecommendCalcInfo::update(const RecommendDeck &deck, int limit)
     }
 }
 
-bool RecommendCalcInfo::isTimeout()
+bool RecommendCalcInfo::isTimeout(int checkInterval)
 {
-    if (++timeout_check_count % 256 != 0) 
+    if (++timeout_check_count % checkInterval != 0) 
         return is_timeout;
     if (std::chrono::high_resolution_clock::now().time_since_epoch().count() - start_ts > timeout) 
         is_timeout = true;
