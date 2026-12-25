@@ -74,7 +74,7 @@ bool dfsBonus(
     }
 
     // 超过时间，退出
-    if (dfsInfo.isTimeout()) 
+    if (dfsInfo.isTimeout(16)) 
         return false;
 
     // 加成超过目标，剪枝

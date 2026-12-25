@@ -28,7 +28,7 @@ void BaseDeckRecommend::findBestCardsDFS(
 )
 {
     // 超时
-    if (dfsInfo.isTimeout()) {
+    if (dfsInfo.isTimeout(16)) {
         return;
     }
 

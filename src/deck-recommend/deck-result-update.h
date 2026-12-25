@@ -82,7 +82,7 @@ struct RecommendCalcInfo {
     void update(const RecommendDeck &deck, int limit);
 
     // 检查是否超时
-    bool isTimeout();
+    bool isTimeout(int checkInterval = 1);
 };
 
 
